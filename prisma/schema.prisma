@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SanctionType {
+  NONE
+  SP1
+  SP2
+  SP3
+}
+
+enum SanctionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Sanction {
+  id                    String          @id @default(uuid())
+  nik                   String
+  employeeName          String          @map("employee_name")
+  violationYear         Int             @map("violation_year")
+  sanctionType          SanctionType    @map("sanction_type")
+  warningLetterNumber   String          @unique @map("warning_letter_number")
+  violationDescription  String          @map("violation_description") @db.Text
+  status                SanctionStatus  @default(PENDING)
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+
+  @@map("sanctions")
+}
